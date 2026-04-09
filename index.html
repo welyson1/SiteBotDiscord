@@ -1,460 +1,406 @@
-import React, { useState, useEffect } from 'react';
-import { 
-  Shield, Music, Zap, CheckCircle2, ChevronRight, Bot, 
-  Server, Clock, Headphones, Star, MessageCircle, Youtube, ShoppingCart 
-} from 'lucide-react';
-
-// ==========================================
-// 🚀 COMPONENTE DE EFEITO 3D (Tilt)
-// ==========================================
-// Este componente faz os elementos "olharem" para o rato
-const TiltWrapper = ({ children, className }) => {
-  const [style, setStyle] = useState({});
-
-  const handleMouseMove = (e) => {
-    const el = e.currentTarget;
-    const rect = el.getBoundingClientRect();
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DiscordBR - Loja de Bots Premium</title>
     
-    // Calcula a posição do rato em relação ao centro do elemento
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    const centerX = rect.width / 2;
-    const centerY = rect.height / 2;
+    <!-- Tailwind CSS (via CDN) -->
+    <script src="https://cdn.tailwindcss.com"></script>
     
-    // Calcula os graus de rotação (máx 12 graus)
-    const rotateX = ((y - centerY) / centerY) * -12;
-    const rotateY = ((x - centerX) / centerX) * 12;
+    <!-- Lucide Icons (via CDN) -->
+    <script src="https://unpkg.com/lucide@latest"></script>
 
-    setStyle({
-      transform: `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`,
-      transition: 'transform 0.1s ease-out',
-      zIndex: 10
-    });
-  };
+    <style>
+        /* Animação do Carrossel de Feedback */
+        @keyframes scroll-left {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+        .animate-marquee {
+            animation: scroll-left 40s linear infinite;
+            display: flex;
+            width: max-content;
+        }
+        .animate-marquee:hover {
+            animation-play-state: paused;
+        }
+        /* Otimização para o Tilt 3D */
+        .will-change-transform { 
+            will-change: transform; 
+        }
+        /* Custom scrollbar para parecer com o Discord */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #1e1f22; }
+        ::-webkit-scrollbar-thumb { background: #111214; border-radius: 4px; }
+    </style>
+</head>
+<body class="min-h-screen bg-[#1e1f22] text-slate-200 font-sans selection:bg-[#5865F2]/30">
 
-  const handleMouseLeave = () => {
-    setStyle({
-      transform: 'perspective(1000px) rotateX(0) rotateY(0) scale3d(1, 1, 1)',
-      transition: 'transform 0.5s ease-out',
-      zIndex: 1
-    });
-  };
-
-  return (
-    <div 
-      className={`transition-all duration-300 ease-out will-change-transform ${className}`} 
-      style={style} 
-      onMouseMove={handleMouseMove} 
-      onMouseLeave={handleMouseLeave}
-      // Suporte básico para touch no celular
-      onTouchMove={(e) => handleMouseMove(e.touches[0])}
-      onTouchEnd={handleMouseLeave}
-    >
-      {children}
-    </div>
-  );
-};
-
-// ==========================================
-// 📄 DADOS DOS PRODUTOS
-// ==========================================
-const botData = [
-  {
-    id: "aegis-guard",
-    title: "Aegis Guard",
-    tagline: "A segurança definitiva para a tua comunidade.",
-    icon: "shield",
-    features: [
-      "Sistema Anti-Raid e Anti-Spam",
-      "Logs detalhados de eventos",
-      "Auto-moderação com IA"
-    ],
-    videoUrl: "https://www.youtube.com/embed/jNQXAC9IVRw", 
-    price: 49.90,
-    discountPrice: 29.90,
-    color: "from-blue-500 to-indigo-600",
-    embedColor: "border-indigo-500"
-  },
-  {
-    id: "beat-box",
-    title: "BeatBox Pro",
-    tagline: "Áudio premium e sem lag para chamadas de voz.",
-    icon: "music",
-    features: [
-      "Suporte a Spotify e Apple Music",
-      "Filtros de áudio 8D em tempo real",
-      "Painel de controlo de volume"
-    ],
-    videoUrl: "https://www.youtube.com/embed/ScMzIvxBSi4",
-    price: 35.00,
-    discountPrice: 19.90,
-    color: "from-emerald-400 to-teal-500",
-    embedColor: "border-teal-500"
-  },
-  {
-    id: "zap-level",
-    title: "Nerd Levels",
-    tagline: "Gamificação completa para engajar os teus membros.",
-    icon: "zap",
-    features: [
-      "Sistema de XP e Cargos automáticos",
-      "Cartões de perfil customizáveis",
-      "Economia e Loja virtual no servidor"
-    ],
-    videoUrl: "https://www.youtube.com/embed/tPEE9ZwTmy0",
-    price: 60.00,
-    discountPrice: 39.90,
-    color: "from-amber-400 to-orange-500",
-    embedColor: "border-orange-500"
-  }
-];
-
-// ==========================================
-// 💬 DADOS DE FEEDBACK (Estilo Discord)
-// ==========================================
-const feedbackData = [
-  { id: 1, username: "Devon<3 Prysm™", avatarUrl: "https://i.imgur.com/8Q5Z2jG.png", message: "Bot muito funcional e bem barato!!!", roleColor: "text-yellow-500" },
-  { id: 2, username: "Kauanzin", avatarUrl: "https://i.imgur.com/L1Nkb2p.png", message: "Melhor investimento para o meu servidor. Recomendo imenso 🔥", roleColor: "text-emerald-400" },
-  { id: 3, username: "Mestre dos Bots", avatarUrl: "https://i.imgur.com/3q1p34z.png", message: "O sistema de XP é o mais completo que já vi. Suporte incrível.", roleColor: "text-fuchsia-400" },
-  { id: 4, username: "Biazinha", avatarUrl: "https://i.imgur.com/5J3P1Qv.png", message: "Configuração super fácil, não precisei de programar nada. Amei! 💖", roleColor: "text-pink-400" },
-  { id: 5, username: "DarkKnight", avatarUrl: "https://i.imgur.com/2X8T0Zy.png", message: "A proteção Anti-Raid é absurda, salvou o meu server ontem.", roleColor: "text-red-500" }
-];
-
-// ==========================================
-// 📚 DADOS DOS TUTORIAIS
-// ==========================================
-const tutorialData = [
-  {
-    id: "tut-1",
-    title: "Como configurar o Aegis Guard",
-    description: "Aprende a proteger o teu servidor contra ataques e spam em menos de 5 minutos com o nosso guia rápido.",
-    videoUrl: "https://www.youtube.com/embed/dQw4w9WgXcQ"
-  },
-  {
-    id: "tut-2",
-    title: "Criar comandos personalizados",
-    description: "Um guia prático para adicionares funcionalidades exclusivas ao teu bot e envolveres a comunidade.",
-    videoUrl: "https://www.youtube.com/embed/jNQXAC9IVRw"
-  }
-];
-
-const IconMap = { shield: Shield, music: Music, zap: Zap, default: Bot };
-const DISCORD_INVITE_LINK = "https://discord.gg/SEU_CONVITE_AQUI"; 
-const STORE_LOGO_URL = "https://i.imgur.com/q2y2n0N.png"; 
-
-export default function App() {
-  const [bannerState, setBannerState] = useState(0);
-  const [progress, setProgress] = useState(0);
-
-  useEffect(() => {
-    const duration = 6000;
-    const intervalTime = 50;
-    let currentProgress = 0;
-
-    const timer = setInterval(() => {
-      currentProgress += (intervalTime / duration) * 100;
-      if (currentProgress >= 100) {
-        currentProgress = 0;
-        setBannerState((prev) => (prev === 0 ? 1 : 0));
-      }
-      setProgress(currentProgress);
-    }, intervalTime);
-
-    return () => clearInterval(timer);
-  }, []);
-
-  const handleBannerClick = () => {
-    setBannerState((prev) => (prev === 0 ? 1 : 0));
-    setProgress(0);
-  };
-
-  return (
-    <div className="min-h-screen bg-[#1e1f22] text-slate-200 font-sans selection:bg-[#5865F2]/30">
-      
-      {/* 🚀 HERO SECTION */}
-      <header className="relative overflow-hidden pt-16 pb-12 sm:pt-20 sm:pb-16 bg-[#0b0f19]">
-        <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-5"></div>
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-2xl h-[200px] bg-[#5865F2]/20 blur-[100px] rounded-full pointer-events-none"></div>
+    <!-- 🚀 HERO SECTION -->
+    <header class="relative overflow-hidden pt-16 pb-12 sm:pt-20 sm:pb-16 bg-[#0b0f19]">
+        <div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-5"></div>
+        <div class="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-2xl h-[200px] bg-[#5865F2]/20 blur-[100px] rounded-full pointer-events-none"></div>
         
-        <div className="relative mx-auto max-w-5xl px-4 sm:px-6 text-center">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#5865F2]/10 text-[#5865F2] text-xs font-medium mb-4 border border-[#5865F2]/20">
-            {STORE_LOGO_URL ? (
-              <img src={STORE_LOGO_URL} alt="Logótipo" className="w-5 h-5 rounded-full object-cover" />
-            ) : (
-              <Bot size={14} />
-            )}
-            <span>Bem-vindo à DiscordBR</span>
-          </div>
-          <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white mb-4">
-            Bots Premium para o seu <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#5865F2] to-purple-500">Servidor</span>
-          </h1>
-          <p className="max-w-xl mx-auto text-sm sm:text-base text-slate-400 mb-6">
-            Eleve sua comunidade com nossas soluções. Assista às previews e adquira diretamente em nosso Discord.
-          </p>
+        <div class="relative mx-auto max-w-5xl px-4 sm:px-6 text-center">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#5865F2]/10 text-[#5865F2] text-xs font-medium mb-4 border border-[#5865F2]/20">
+                <!-- Se quiser usar logo, troque a tag i por: <img src="SUA_URL" class="w-5 h-5 rounded-full" /> -->
+                <i data-lucide="bot" class="w-4 h-4"></i>
+                <span>Bem-vindo à DiscordBR</span>
+            </div>
+            <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-white mb-4">
+                Bots Premium para o seu <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#5865F2] to-purple-500">Servidor</span>
+            </h1>
+            <p class="max-w-xl mx-auto text-sm sm:text-base text-slate-400 mb-6">
+                Eleve sua comunidade com nossas soluções. Assista às previews e adquira diretamente em nosso Discord.
+            </p>
         </div>
-      </header>
+    </header>
 
-      <div className="bg-[#1e1f22] pt-8">
-        {/* ✨ DIFERENCIAIS (Com efeito 3D) */}
-        <section className="relative mx-auto max-w-5xl px-4 sm:px-6 mb-8">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <TiltWrapper className="bg-[#2b2d31] rounded-2xl p-4 flex items-center gap-4 border border-transparent hover:border-[#5865F2]/30">
-              <Server className="text-[#5865F2]" size={24} />
-              <div>
-                <h4 className="text-sm font-bold text-white">100% Uptime</h4>
-                <p className="text-xs text-[#b5bac1]">Hospedagem dedicada 24/7</p>
-              </div>
-            </TiltWrapper>
-            <TiltWrapper className="bg-[#2b2d31] rounded-2xl p-4 flex items-center gap-4 border border-transparent hover:border-emerald-500/30">
-              <Headphones className="text-[#23a559]" size={24} />
-              <div>
-                <h4 className="text-sm font-bold text-white">Suporte Ativo</h4>
-                <p className="text-xs text-[#b5bac1]">Ajuda rápida no servidor</p>
-              </div>
-            </TiltWrapper>
-            <TiltWrapper className="bg-[#2b2d31] rounded-2xl p-4 flex items-center gap-4 border border-transparent hover:border-amber-500/30">
-              <Clock className="text-amber-400" size={24} />
-              <div>
-                <h4 className="text-sm font-bold text-white">Setup Fácil</h4>
-                <p className="text-xs text-[#b5bac1]">Configuração em minutos</p>
-              </div>
-            </TiltWrapper>
-          </div>
+    <div class="bg-[#1e1f22] pt-8">
+        <!-- ✨ DIFERENCIAIS -->
+        <section class="relative mx-auto max-w-5xl px-4 sm:px-6 mb-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="tilt-element bg-[#2b2d31] rounded-2xl p-4 flex items-center gap-4 border border-transparent hover:border-[#5865F2]/30">
+                    <i data-lucide="server" class="text-[#5865F2] w-6 h-6"></i>
+                    <div>
+                        <h4 class="text-sm font-bold text-white">100% Uptime</h4>
+                        <p class="text-xs text-[#b5bac1]">Hospedagem dedicada 24/7</p>
+                    </div>
+                </div>
+                <div class="tilt-element bg-[#2b2d31] rounded-2xl p-4 flex items-center gap-4 border border-transparent hover:border-emerald-500/30">
+                    <i data-lucide="headphones" class="text-[#23a559] w-6 h-6"></i>
+                    <div>
+                        <h4 class="text-sm font-bold text-white">Suporte Ativo</h4>
+                        <p class="text-xs text-[#b5bac1]">Ajuda rápida no servidor</p>
+                    </div>
+                </div>
+                <div class="tilt-element bg-[#2b2d31] rounded-2xl p-4 flex items-center gap-4 border border-transparent hover:border-amber-500/30">
+                    <i data-lucide="clock" class="text-amber-400 w-6 h-6"></i>
+                    <div>
+                        <h4 class="text-sm font-bold text-white">Setup Fácil</h4>
+                        <p class="text-xs text-[#b5bac1]">Configuração em minutos</p>
+                    </div>
+                </div>
+            </div>
         </section>
 
-        {/* 💡 BANNER ANIMADO JS (Aprender vs Comprar) com 3D */}
-        <section className="relative mx-auto max-w-4xl px-4 sm:px-6 mb-16">
-          <TiltWrapper>
-            <div 
-              className="relative h-[160px] sm:h-[130px] w-full overflow-hidden rounded-2xl border border-[#111214] bg-[#2b2d31] shadow-2xl cursor-pointer group"
-              onClick={handleBannerClick}
-              title="Clique para alternar a mensagem"
-            >
-              <div 
-                className={`absolute bottom-0 left-0 h-1 z-20 transition-all duration-[50ms] ease-linear ${bannerState === 0 ? 'bg-[#ed4245]' : 'bg-[#23a559]'}`} 
-                style={{ width: `${progress}%` }} 
-              />
+        <!-- 💡 BANNER ANIMADO -->
+        <section class="relative mx-auto max-w-4xl px-4 sm:px-6 mb-16">
+            <div class="tilt-element">
+                <div 
+                    id="animated-banner"
+                    class="relative h-[160px] sm:h-[130px] w-full overflow-hidden rounded-2xl border border-[#111214] bg-[#2b2d31] shadow-2xl cursor-pointer group"
+                    title="Clique para alternar a mensagem"
+                >
+                    <div id="banner-progress" class="absolute bottom-0 left-0 h-1 z-20 transition-all duration-[50ms] ease-linear bg-[#ed4245]" style="width: 0%"></div>
 
-              {/* ESTADO 0: YouTube */}
-              <div className={`absolute inset-0 p-5 sm:p-6 flex flex-col sm:flex-row items-center justify-center text-center sm:text-left gap-4 transition-all duration-700 ease-in-out bg-[#2b2d31] ${bannerState === 0 ? 'translate-y-0 opacity-100' : '-translate-y-full opacity-0 pointer-events-none'}`}>
-                  <div className="p-3 bg-[#111214] rounded-full shrink-0 border border-[#ed4245]/20">
-                      <Youtube size={36} className="text-[#ed4245]" />
-                  </div>
-                  <div>
-                      <h3 className="text-lg sm:text-xl font-bold text-white mb-1">Nós ensinamos TUDO no YouTube!</h3>
-                      <p className="text-sm text-[#b5bac1]">Podes assistir aos nossos tutoriais e construir do zero de graça. <span className="opacity-60">(Leva um tempinho ⏳)</span></p>
-                  </div>
-              </div>
+                    <!-- ESTADO 0: YouTube -->
+                    <div id="banner-state-0" class="absolute inset-0 p-5 sm:p-6 flex flex-col sm:flex-row items-center justify-center text-center sm:text-left gap-4 transition-all duration-700 ease-in-out bg-[#2b2d31] translate-y-0 opacity-100">
+                        <div class="p-3 bg-[#111214] rounded-full shrink-0 border border-[#ed4245]/20">
+                            <i data-lucide="youtube" class="text-[#ed4245] w-9 h-9"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-lg sm:text-xl font-bold text-white mb-1">Nós ensinamos TUDO no YouTube!</h3>
+                            <p class="text-sm text-[#b5bac1]">Podes assistir aos nossos tutoriais e construir do zero de graça. <span class="opacity-60">(Leva um tempinho ⏳)</span></p>
+                        </div>
+                    </div>
 
-              {/* ESTADO 1: Comprar */}
-              <div className={`absolute inset-0 p-5 sm:p-6 flex flex-col sm:flex-row items-center justify-center text-center sm:text-left gap-4 transition-all duration-700 ease-in-out bg-[#2b2d31] ${bannerState === 1 ? 'translate-y-0 opacity-100' : 'translate-y-full opacity-0 pointer-events-none'}`}>
-                  <div className="relative p-3 bg-[#111214] rounded-full shrink-0 border border-[#23a559]/20">
-                    <ShoppingCart size={36} className="text-[#23a559]" />
-                    <Zap size={20} className="text-amber-400 absolute -top-2 -right-2 animate-bounce" />
-                  </div>
-                  <div>
-                      <h3 className="text-lg sm:text-xl font-bold text-white mb-1">Não queres ter esse trabalho todo?</h3>
-                      <p className="text-sm text-[#b5bac1]">Os nossos bots estão <span className="text-[#23a559] font-bold">prontos e super baratos</span>. Salta a parte chata!</p>
-                  </div>
-              </div>
+                    <!-- ESTADO 1: Comprar -->
+                    <div id="banner-state-1" class="absolute inset-0 p-5 sm:p-6 flex flex-col sm:flex-row items-center justify-center text-center sm:text-left gap-4 transition-all duration-700 ease-in-out bg-[#2b2d31] translate-y-full opacity-0 pointer-events-none">
+                        <div class="relative p-3 bg-[#111214] rounded-full shrink-0 border border-[#23a559]/20">
+                            <i data-lucide="shopping-cart" class="text-[#23a559] w-9 h-9"></i>
+                            <i data-lucide="zap" class="text-amber-400 absolute -top-2 -right-2 animate-bounce w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-lg sm:text-xl font-bold text-white mb-1">Não queres ter esse trabalho todo?</h3>
+                            <p class="text-sm text-[#b5bac1]">Os nossos bots estão <span class="text-[#23a559] font-bold">prontos e super baratos</span>. Salta a parte chata!</p>
+                        </div>
+                    </div>
 
-              <div className="hidden sm:block absolute top-2 right-3 text-[10px] text-[#80848e] uppercase tracking-wider font-bold opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                Clique para alternar
-              </div>
+                    <div class="hidden sm:block absolute top-2 right-3 text-[10px] text-[#80848e] uppercase tracking-wider font-bold opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                        Clique para alternar
+                    </div>
+                </div>
             </div>
-          </TiltWrapper>
         </section>
 
-        {/* 📦 PRODUTOS (Recriados como Perfis do Discord!) */}
-        <main className="relative mx-auto max-w-6xl px-4 sm:px-6 pb-16">
-          <div className="flex items-center gap-2 mb-6 px-2">
-            <div className="w-8 h-8 rounded bg-[#5865F2] flex items-center justify-center text-white">
-              <Bot size={18} />
+        <!-- 📦 PRODUTOS (Renderizados via JS) -->
+        <main class="relative mx-auto max-w-6xl px-4 sm:px-6 pb-16">
+            <div class="flex items-center gap-2 mb-6 px-2">
+                <div class="w-8 h-8 rounded bg-[#5865F2] flex items-center justify-center text-white">
+                    <i data-lucide="bot" class="w-4 h-4"></i>
+                </div>
+                <h2 class="text-xl font-bold text-white">Lista de Bots</h2>
             </div>
-            <h2 className="text-xl font-bold text-white">Lista de Bots</h2>
-          </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 sm:gap-6">
-            {botData.map((bot) => {
-              const BotIcon = IconMap[bot.icon] || IconMap.default;
-              
-              return (
-                <TiltWrapper key={bot.id} className="h-full">
-                  <div className="flex flex-col h-full bg-[#111214] rounded-[16px] overflow-hidden shadow-2xl border border-slate-800/40 relative">
-                    
-                    {/* BANNER DO PERFIL */}
-                    <div className={`h-[100px] w-full bg-gradient-to-r ${bot.color} relative`}>
-                      {/* AVATAR DO PERFIL CIRCULAR */}
-                      <div className="absolute -bottom-8 left-4 p-1.5 bg-[#111214] rounded-full z-10">
-                        <div className="w-[72px] h-[72px] rounded-full bg-[#2b2d31] flex items-center justify-center border border-slate-700/50 overflow-hidden relative">
-                          <div className={`absolute inset-0 bg-gradient-to-br ${bot.color} opacity-20`}></div>
-                          <BotIcon size={34} className="text-white relative z-10" />
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* CORPO DO PERFIL */}
-                    <div className="pt-10 px-4 pb-4 flex flex-col flex-grow">
-                      {/* NOME E BADGE */}
-                      <div className="flex items-center gap-2 mb-1">
-                        <h3 className="text-xl font-bold text-white tracking-wide">{bot.title}</h3>
-                        <span className="bg-[#5865F2] text-white text-[10px] px-1.5 py-0.5 rounded flex items-center gap-0.5 font-medium tracking-wide">
-                          <CheckCircle2 size={10} strokeWidth={3} /> BOT
-                        </span>
-                      </div>
-                      <p className="text-[13px] text-[#dbdee1] mb-4 leading-tight">{bot.tagline}</p>
-
-                      {/* EMBED DO DISCORD (Funcionalidades) */}
-                      <div className={`bg-[#2b2d31] rounded flex-grow mb-4 border-l-4 ${bot.embedColor} p-3`}>
-                        <h4 className="text-xs font-bold text-white mb-2 uppercase tracking-wider">Sobre</h4>
-                        <ul className="space-y-1.5">
-                          {bot.features.map((feature, idx) => (
-                            <li key={idx} className="flex items-start gap-2 text-[#dbdee1]">
-                              <span className="text-[10px] mt-1 text-[#80848e]">●</span>
-                              <span className="text-[13px]">{feature}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-
-                      {/* VÍDEO COMO ANEXO (Attachment) */}
-                      <div className="w-full aspect-video bg-black rounded-lg overflow-hidden relative mb-4 border border-[#2b2d31]">
-                        <iframe 
-                          src={bot.videoUrl} 
-                          title={`Vídeo ${bot.title}`}
-                          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
-                          allowFullScreen
-                          className="absolute inset-0 w-full h-full object-cover"
-                        ></iframe>
-                      </div>
-
-                      {/* PREÇOS E BOTÃO (Estilo botão verde do Discord) */}
-                      <div className="pt-2">
-                        <div className="flex items-end justify-between mb-3 px-1">
-                          <span className="text-[#80848e] text-xs line-through">R$ {bot.price.toFixed(2).replace('.', ',')}</span>
-                          <span className="text-xl font-bold text-white">R$ {bot.discountPrice.toFixed(2).replace('.', ',')}</span>
-                        </div>
-
-                        <a 
-                          href={DISCORD_INVITE_LINK}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-[3px] text-white text-[14px] font-medium transition-colors bg-[#248046] hover:bg-[#1a6334]"
-                        >
-                          Comprar no Servidor
-                        </a>
-                      </div>
-                    </div>
-                  </div>
-                </TiltWrapper>
-              );
-            })}
-          </div>
+            <!-- Container onde os bots serão inseridos dinamicamente -->
+            <div id="bots-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 sm:gap-6"></div>
         </main>
 
-        {/* 🌟 AVALIAÇÕES (Carrossel Flutuante com Efeito 3D ao passar o rato) */}
-        <section className="relative mx-auto max-w-full overflow-hidden pb-16">
-          <div className="text-center mb-8 px-4">
-            <h2 className="text-xl font-bold text-white mb-2">O que os compradores dizem?</h2>
-          </div>
-          
-          <style dangerouslySetInnerHTML={{__html: `
-            @keyframes scroll-left {
-              0% { transform: translateX(0); }
-              100% { transform: translateX(-50%); }
-            }
-            .animate-marquee {
-              animation: scroll-left 40s linear infinite;
-              display: flex;
-              width: max-content;
-            }
-            .animate-marquee:hover {
-              animation-play-state: paused;
-            }
-          `}} />
-
-          <div className="relative w-full py-10">
-            <div className="absolute inset-y-0 left-0 w-16 sm:w-32 bg-gradient-to-r from-[#1e1f22] to-transparent z-20 pointer-events-none"></div>
-            <div className="absolute inset-y-0 right-0 w-16 sm:w-32 bg-gradient-to-l from-[#1e1f22] to-transparent z-20 pointer-events-none"></div>
-            
-            <div className="animate-marquee gap-6 px-4">
-              {[...feedbackData, ...feedbackData].map((fb, index) => (
-                <TiltWrapper key={`${fb.id}-${index}`}>
-                  <div 
-                    className={`bg-[#313338] rounded-xl p-4 sm:p-5 shadow-xl flex flex-col gap-2 min-w-[280px] max-w-[320px] transition-transform duration-300
-                      ${index % 2 === 0 ? '-translate-y-5' : 'translate-y-5'}
-                    `}
-                  >
-                    <div className="flex items-start gap-3">
-                      <img 
-                        src={fb.avatarUrl} 
-                        alt={`Avatar de ${fb.username}`} 
-                        className="w-10 h-10 rounded-full object-cover shrink-0 mt-0.5"
-                        onError={(e) => { e.target.src = 'https://cdn.discordapp.com/embed/avatars/0.png' }}
-                      />
-                      <div className="flex flex-col leading-tight">
-                        <span className={`font-semibold text-[15px] hover:underline cursor-pointer ${fb.roleColor} mb-1`}>
-                          {fb.username}
-                        </span>
-                        <p className="text-[#dbdee1] text-[15px] break-words">
-                          {fb.message}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                </TiltWrapper>
-              ))}
+        <!-- 🌟 AVALIAÇÕES -->
+        <section class="relative mx-auto max-w-full overflow-hidden pb-16">
+            <div class="text-center mb-8 px-4">
+                <h2 class="text-xl font-bold text-white mb-2">O que os compradores dizem?</h2>
             </div>
-          </div>
+            
+            <div class="relative w-full py-10">
+                <div class="absolute inset-y-0 left-0 w-16 sm:w-32 bg-gradient-to-r from-[#1e1f22] to-transparent z-20 pointer-events-none"></div>
+                <div class="absolute inset-y-0 right-0 w-16 sm:w-32 bg-gradient-to-l from-[#1e1f22] to-transparent z-20 pointer-events-none"></div>
+                
+                <!-- Container onde o carrossel será inserido dinamicamente -->
+                <div id="feedback-container" class="animate-marquee gap-6 px-4"></div>
+            </div>
         </section>
 
-        {/* 📚 TUTORIAIS */}
-        <section className="relative mx-auto max-w-6xl px-4 sm:px-6 pb-20">
-          <div className="mb-8 border-t border-[#313338] pt-16">
-            <h2 className="text-2xl font-bold text-white mb-2">Não quer comprar agora? Aprende a fazer</h2>
-            <p className="text-sm text-[#b5bac1]">Assiste aos nossos tutoriais e domina a criação de bots.</p>
-          </div>
+        <!-- 📚 TUTORIAIS (Renderizados via JS) -->
+        <section class="relative mx-auto max-w-6xl px-4 sm:px-6 pb-20">
+            <div class="mb-8 border-t border-[#313338] pt-16">
+                <h2 class="text-2xl font-bold text-white mb-2">Não quer comprar agora? Aprende a fazer</h2>
+                <p class="text-sm text-[#b5bac1]">Assiste aos nossos tutoriais e domina a criação de bots.</p>
+            </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            {tutorialData.map((tut) => (
-              <TiltWrapper key={tut.id}>
-                <div className="bg-[#2b2d31] rounded-2xl overflow-hidden shadow-lg border border-[#1e1f22]">
-                  <div className="w-full aspect-video bg-black relative border-b border-[#1e1f22]">
-                    <iframe 
-                      src={tut.videoUrl} 
-                      title={tut.title}
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
-                      allowFullScreen
-                      className="absolute inset-0 w-full h-full object-cover"
-                    ></iframe>
-                  </div>
-                  <div className="p-5">
-                    <h3 className="text-lg font-bold text-white mb-2">{tut.title}</h3>
-                    <p className="text-sm text-[#b5bac1]">{tut.description}</p>
-                  </div>
-                </div>
-              </TiltWrapper>
-            ))}
-          </div>
+            <div id="tutorials-container" class="grid grid-cols-1 md:grid-cols-2 gap-8"></div>
         </section>
-      </div>
-
-      {/* 🏁 FOOTER */}
-      <footer className="border-t border-[#111214] bg-[#111214]">
-        <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 flex flex-col sm:flex-row justify-between items-center gap-4">
-          <div className="flex items-center gap-2">
-            {STORE_LOGO_URL ? (
-              <img src={STORE_LOGO_URL} alt="Logótipo" className="w-5 h-5 rounded-full object-cover grayscale opacity-80" />
-            ) : (
-              <Bot size={18} className="text-[#5865F2]" />
-            )}
-            <span className="font-bold text-white tracking-wide">DiscordBR</span>
-          </div>
-          <p className="text-xs text-[#80848e]">
-            © {new Date().getFullYear()} DiscordBR. Não afiliado ao Discord.
-          </p>
-        </div>
-      </footer>
     </div>
-  );
-}
+
+    <!-- 🏁 FOOTER -->
+    <footer class="border-t border-[#111214] bg-[#111214]">
+        <div class="mx-auto max-w-6xl px-4 py-6 sm:px-6 flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-2">
+                <i data-lucide="bot" class="text-[#5865F2] w-5 h-5"></i>
+                <span class="font-bold text-white tracking-wide">DiscordBR</span>
+            </div>
+            <p class="text-xs text-[#80848e]">
+                © <span id="current-year"></span> DiscordBR. Não afiliado ao Discord.
+            </p>
+        </div>
+    </footer>
+
+    <!-- ========================================== -->
+    <!-- ⚙️ SCRIPTS LÓGICOS (JS Puro)              -->
+    <!-- ========================================== -->
+    <script>
+        // --- CONSTANTES ---
+        const DISCORD_INVITE_LINK = "https://discord.gg/SEU_CONVITE_AQUI"; 
+        document.getElementById('current-year').textContent = new Date().getFullYear();
+
+        // --- 1. DADOS DOS PRODUTOS (DATA-DRIVEN) ---
+        const botData = [
+            {
+                id: "aegis-guard",
+                title: "Aegis Guard",
+                tagline: "A segurança definitiva para a tua comunidade.",
+                icon: "shield",
+                features: ["Sistema Anti-Raid e Anti-Spam", "Logs detalhados de eventos", "Auto-moderação com IA"],
+                videoUrl: "https://www.youtube.com/embed/jNQXAC9IVRw", 
+                price: 49.90, discountPrice: 29.90,
+                color: "from-blue-500 to-indigo-600", embedColor: "border-indigo-500"
+            },
+            {
+                id: "beat-box",
+                title: "BeatBox Pro",
+                tagline: "Áudio premium e sem lag para chamadas de voz.",
+                icon: "music",
+                features: ["Suporte a Spotify e Apple Music", "Filtros de áudio 8D em tempo real", "Painel de controlo de volume"],
+                videoUrl: "https://www.youtube.com/embed/ScMzIvxBSi4",
+                price: 35.00, discountPrice: 19.90,
+                color: "from-emerald-400 to-teal-500", embedColor: "border-teal-500"
+            },
+            {
+                id: "zap-level",
+                title: "Nerd Levels",
+                tagline: "Gamificação completa para engajar os teus membros.",
+                icon: "zap",
+                features: ["Sistema de XP e Cargos automáticos", "Cartões de perfil customizáveis", "Economia e Loja virtual"],
+                videoUrl: "https://www.youtube.com/embed/tPEE9ZwTmy0",
+                price: 60.00, discountPrice: 39.90,
+                color: "from-amber-400 to-orange-500", embedColor: "border-orange-500"
+            }
+        ];
+
+        // --- 2. DADOS DE FEEDBACK ---
+        const feedbackData = [
+            { id: 1, username: "Devon<3 Prysm™", avatarUrl: "https://i.imgur.com/8Q5Z2jG.png", message: "Bot muito funcional e bem barato!!!", roleColor: "text-yellow-500" },
+            { id: 2, username: "Kauanzin", avatarUrl: "https://i.imgur.com/L1Nkb2p.png", message: "Melhor investimento para o meu servidor. Recomendo imenso 🔥", roleColor: "text-emerald-400" },
+            { id: 3, username: "Mestre dos Bots", avatarUrl: "https://i.imgur.com/3q1p34z.png", message: "O sistema de XP é o mais completo que já vi. Suporte incrível.", roleColor: "text-fuchsia-400" },
+            { id: 4, username: "Biazinha", avatarUrl: "https://i.imgur.com/5J3P1Qv.png", message: "Configuração super fácil, não precisei de programar nada. Amei! 💖", roleColor: "text-pink-400" },
+            { id: 5, username: "DarkKnight", avatarUrl: "https://i.imgur.com/2X8T0Zy.png", message: "A proteção Anti-Raid é absurda, salvou o meu server ontem.", roleColor: "text-red-500" }
+        ];
+
+        // --- 3. DADOS DE TUTORIAIS ---
+        const tutorialData = [
+            { id: "tut-1", title: "Como configurar o Aegis Guard", description: "Aprende a proteger o teu servidor contra ataques e spam em menos de 5 minutos com o nosso guia rápido.", videoUrl: "https://www.youtube.com/embed/dQw4w9WgXcQ" },
+            { id: "tut-2", title: "Criar comandos personalizados", description: "Um guia prático para adicionares funcionalidades exclusivas ao teu bot e envolveres a comunidade.", videoUrl: "https://www.youtube.com/embed/jNQXAC9IVRw" }
+        ];
+
+        // --- RENDERIZAR BOTS ---
+        const botsContainer = document.getElementById('bots-container');
+        botsContainer.innerHTML = botData.map(bot => `
+            <div class="tilt-element h-full">
+                <div class="flex flex-col h-full bg-[#111214] rounded-[16px] overflow-hidden shadow-2xl border border-slate-800/40 relative">
+                    <div class="h-[100px] w-full bg-gradient-to-r ${bot.color} relative">
+                        <div class="absolute -bottom-8 left-4 p-1.5 bg-[#111214] rounded-full z-10">
+                            <div class="w-[72px] h-[72px] rounded-full bg-[#2b2d31] flex items-center justify-center border border-slate-700/50 overflow-hidden relative">
+                                <div class="absolute inset-0 bg-gradient-to-br ${bot.color} opacity-20"></div>
+                                <i data-lucide="${bot.icon}" class="text-white relative z-10 w-9 h-9"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="pt-10 px-4 pb-4 flex flex-col flex-grow">
+                        <div class="flex items-center gap-2 mb-1">
+                            <h3 class="text-xl font-bold text-white tracking-wide">${bot.title}</h3>
+                            <span class="bg-[#5865F2] text-white text-[10px] px-1.5 py-0.5 rounded flex items-center gap-0.5 font-medium tracking-wide">
+                                <i data-lucide="check-circle-2" class="w-3 h-3"></i> BOT
+                            </span>
+                        </div>
+                        <p class="text-[13px] text-[#dbdee1] mb-4 leading-tight">${bot.tagline}</p>
+                        <div class="bg-[#2b2d31] rounded flex-grow mb-4 border-l-4 ${bot.embedColor} p-3">
+                            <h4 class="text-xs font-bold text-white mb-2 uppercase tracking-wider">Sobre</h4>
+                            <ul class="space-y-1.5">
+                                ${bot.features.map(feature => `
+                                    <li class="flex items-start gap-2 text-[#dbdee1]">
+                                        <span class="text-[10px] mt-1 text-[#80848e]">●</span>
+                                        <span class="text-[13px]">${feature}</span>
+                                    </li>
+                                `).join('')}
+                            </ul>
+                        </div>
+                        <div class="w-full aspect-video bg-black rounded-lg overflow-hidden relative mb-4 border border-[#2b2d31]">
+                            <iframe src="${bot.videoUrl}" allowfullscreen class="absolute inset-0 w-full h-full object-cover"></iframe>
+                        </div>
+                        <div class="pt-2">
+                            <div class="flex items-end justify-between mb-3 px-1">
+                                <span class="text-[#80848e] text-xs line-through">R$ ${bot.price.toFixed(2).replace('.', ',')}</span>
+                                <span class="text-xl font-bold text-white">R$ ${bot.discountPrice.toFixed(2).replace('.', ',')}</span>
+                            </div>
+                            <a href="${DISCORD_INVITE_LINK}" target="_blank" class="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-[3px] text-white text-[14px] font-medium transition-colors bg-[#248046] hover:bg-[#1a6334]">
+                                Comprar no Servidor
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `).join('');
+
+        // --- RENDERIZAR FEEDBACK ---
+        const feedbackContainer = document.getElementById('feedback-container');
+        // Duplicando o array para o loop infinito do Marquee
+        const fullFeedbackList = [...feedbackData, ...feedbackData]; 
+        
+        feedbackContainer.innerHTML = fullFeedbackList.map((fb, index) => `
+            <div class="tilt-element">
+                <div class="bg-[#313338] rounded-xl p-4 sm:p-5 shadow-xl flex flex-col gap-2 min-w-[280px] max-w-[320px] transition-transform duration-300 ${index % 2 === 0 ? '-translate-y-5' : 'translate-y-5'}">
+                    <div class="flex items-start gap-3">
+                        <img src="${fb.avatarUrl}" onerror="this.src='https://cdn.discordapp.com/embed/avatars/0.png'" class="w-10 h-10 rounded-full object-cover shrink-0 mt-0.5" />
+                        <div class="flex flex-col leading-tight">
+                            <span class="font-semibold text-[15px] hover:underline cursor-pointer ${fb.roleColor} mb-1">${fb.username}</span>
+                            <p class="text-[#dbdee1] text-[15px] break-words">${fb.message}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `).join('');
+
+        // --- RENDERIZAR TUTORIAIS ---
+        const tutorialsContainer = document.getElementById('tutorials-container');
+        tutorialsContainer.innerHTML = tutorialData.map(tut => `
+            <div class="tilt-element">
+                <div class="bg-[#2b2d31] rounded-2xl overflow-hidden shadow-lg border border-[#1e1f22]">
+                    <div class="w-full aspect-video bg-black relative border-b border-[#1e1f22]">
+                        <iframe src="${tut.videoUrl}" allowfullscreen class="absolute inset-0 w-full h-full object-cover"></iframe>
+                    </div>
+                    <div class="p-5">
+                        <h3 class="text-lg font-bold text-white mb-2">${tut.title}</h3>
+                        <p class="text-sm text-[#b5bac1]">${tut.description}</p>
+                    </div>
+                </div>
+            </div>
+        `).join('');
+
+        // --- INICIALIZAR ÍCONES LUCIDE ---
+        // É importante rodar isso DEPOIS de injetar o HTML para ele renderizar as tags <i>
+        lucide.createIcons();
+
+        // --- LÓGICA DO TILT 3D ---
+        document.querySelectorAll('.tilt-element').forEach(el => {
+            el.classList.add('transition-all', 'duration-300', 'ease-out', 'will-change-transform');
+            
+            const handleMove = (x, y) => {
+                const rect = el.getBoundingClientRect();
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+                const rotateX = ((y - centerY) / centerY) * -12;
+                const rotateY = ((x - centerX) / centerX) * 12;
+
+                el.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`;
+                el.style.zIndex = '10';
+            };
+
+            el.addEventListener('mousemove', (e) => {
+                const rect = el.getBoundingClientRect();
+                handleMove(e.clientX - rect.left, e.clientY - rect.top);
+            });
+
+            el.addEventListener('mouseleave', () => {
+                el.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) scale3d(1, 1, 1)';
+                el.style.zIndex = '1';
+            });
+        });
+
+        // --- LÓGICA DO BANNER ANIMADO ---
+        const banner = document.getElementById('animated-banner');
+        const progressEl = document.getElementById('banner-progress');
+        const state0 = document.getElementById('banner-state-0');
+        const state1 = document.getElementById('banner-state-1');
+        
+        let currentState = 0;
+        let currentProgress = 0;
+        const duration = 6000;
+        const intervalTime = 50;
+
+        function updateBannerDOM() {
+            progressEl.style.width = `${currentProgress}%`;
+            
+            if (currentState === 0) {
+                progressEl.classList.replace('bg-[#23a559]', 'bg-[#ed4245]');
+                
+                state0.classList.replace('-translate-y-full', 'translate-y-0');
+                state0.classList.replace('opacity-0', 'opacity-100');
+                state0.classList.remove('pointer-events-none');
+                
+                state1.classList.replace('translate-y-0', 'translate-y-full');
+                state1.classList.replace('opacity-100', 'opacity-0');
+                state1.classList.add('pointer-events-none');
+            } else {
+                progressEl.classList.replace('bg-[#ed4245]', 'bg-[#23a559]');
+                
+                state0.classList.replace('translate-y-0', '-translate-y-full');
+                state0.classList.replace('opacity-100', 'opacity-0');
+                state0.classList.add('pointer-events-none');
+                
+                state1.classList.replace('translate-y-full', 'translate-y-0');
+                state1.classList.replace('opacity-0', 'opacity-100');
+                state1.classList.remove('pointer-events-none');
+            }
+        }
+
+        function toggleBanner() {
+            currentState = currentState === 0 ? 1 : 0;
+            currentProgress = 0;
+            updateBannerDOM();
+        }
+
+        setInterval(() => {
+            currentProgress += (intervalTime / duration) * 100;
+            if (currentProgress >= 100) {
+                toggleBanner();
+            } else {
+                progressEl.style.width = `${currentProgress}%`;
+            }
+        }, intervalTime);
+
+        banner.addEventListener('click', toggleBanner);
+    </script>
+</body>
+</html>
